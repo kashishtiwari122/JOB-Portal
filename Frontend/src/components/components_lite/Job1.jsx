@@ -1,12 +1,23 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
 import { Avatar, AvatarImage } from "../ui/avatar";
 import { Badge } from "../ui/badge";
-import { Bookmark } from "lucide-react";
+import { 
+  Bookmark, 
+  BookmarkCheck, 
+  MapPin, 
+  Clock, 
+  Users, 
+  DollarSign, 
+  Building2,
+  Calendar,
+  Eye
+} from "lucide-react";
 
 const Job1 = ({ job }) => {
-  const navigate = useNavigate(); 
+  const navigate = useNavigate();
+  const [isBookmarked, setIsBookmarked] = useState(false);
 
   const daysAgoFunction = (mongodbTime) => {
     const createdAt = new Date(mongodbTime);
@@ -15,178 +26,116 @@ const Job1 = ({ job }) => {
     return Math.floor(timeDifference / (1000 * 24 * 60 * 60));
   };
 
+  const handleBookmark = (e) => {
+    e.stopPropagation();
+    setIsBookmarked(!isBookmarked);
+  };
+
+  const handleViewJob = () => {
+    navigate(`/description/${job?._id}`);
+  };
+
+  const daysAgo = daysAgoFunction(job?.createdAt);
+
   return (
-    <div className="p-5 rounded-md shadow-xl bg-white border border-gray-100">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500">
-          {daysAgoFunction(job?.createdAt) === 0
-            ? "Today"
-            : `${daysAgoFunction(job?.createdAt)} days ago`}
-        </p>
-        <Button variant="outline" className="rounded-full" size="icon">
-          <Bookmark />
-        </Button>
+    <div className="job-card group cursor-pointer space-y-4 hover:scale-[1.02] transform transition-all duration-200">
+      {/* Header */}
+      <div className="flex items-start justify-between">
+        <div className="flex items-center space-x-2">
+          <Calendar className="w-4 h-4 text-gray-400" />
+          <span className="text-sm text-gray-500">
+            {daysAgo === 0 ? "Posted today" : `Posted ${daysAgo} days ago`}
+          </span>
+        </div>
+        <button
+          onClick={handleBookmark}
+          className={`p-2 rounded-full transition-colors ${
+            isBookmarked 
+              ? 'bg-blue-100 text-blue-600 hover:bg-blue-200' 
+              : 'bg-gray-100 text-gray-400 hover:bg-gray-200 hover:text-gray-600'
+          }`}
+        >
+          {isBookmarked ? (
+            <BookmarkCheck className="w-4 h-4" />
+          ) : (
+            <Bookmark className="w-4 h-4" />
+          )}
+        </button>
       </div>
 
-      <div className="flex items-center gap-2 my-2">
-        <Button className="p-6" variant="outline" size="icon">
-          <Avatar>
-            <AvatarImage src={job?.company?.logo} />
-          </Avatar>
-        </Button>
+      {/* Company Info */}
+      <div className="flex items-center space-x-3">
+        <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-purple-100 rounded-xl flex items-center justify-center overflow-hidden">
+          {job?.company?.logo ? (
+            <Avatar className="w-full h-full">
+              <AvatarImage src={job?.company?.logo} alt={job?.company?.name} />
+            </Avatar>
+          ) : (
+            <Building2 className="w-6 h-6 text-blue-600" />
+          )}
+        </div>
         <div>
-          <h1 className="font-medium text-lg">{job?.company?.name}</h1>
-          <p className="text-sm text-gray-500">India</p>
+          <h2 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
+            {job?.company?.name}
+          </h2>
+          <div className="flex items-center space-x-1 text-gray-500">
+            <MapPin className="w-3 h-3" />
+            <span className="text-sm">India</span>
+          </div>
         </div>
       </div>
 
-      <div>
-        <h1 className="font-bold text-lg my-2">{job?.title}</h1>
-        <p className="text-sm text-gray-600">{job?.description}</p>
+      {/* Job Details */}
+      <div className="space-y-3">
+        <h1 className="font-bold text-xl text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+          {job?.title}
+        </h1>
+        <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">
+          {job?.description}
+        </p>
       </div>
-      <div className="flex items-center gap-2 mt-4">
-        <Badge className={"text-blue-700 font-bold"} variant="ghost">
-          {job?.position} Positions
-        </Badge>
-        <Badge className={"text-[#F83002] font-bold"} variant="ghost">
-          {job?.jobType}
-        </Badge>
-        <Badge className={"text-[#7209b7] font-bold"} variant="ghost">
-          {job?.salary}LPA
-        </Badge>
+
+      {/* Job Tags */}
+      <div className="flex flex-wrap gap-2">
+        <div className="job-badge-primary">
+          <Users className="w-3 h-3" />
+          <span>{job?.position} Positions</span>
+        </div>
+        <div className="job-badge-success">
+          <DollarSign className="w-3 h-3" />
+          <span>{job?.salary} LPA</span>
+        </div>
+        <div className="job-badge-warning">
+          <Clock className="w-3 h-3" />
+          <span>{job?.jobType}</span>
+        </div>
+        <div className="job-badge-primary">
+          <MapPin className="w-3 h-3" />
+          <span>{job?.location}</span>
+        </div>
       </div>
-      <div className="flex items-center gap-4 mt-4">
-        <Button
-          onClick={() => navigate(`/description/${job?._id}`)}
-          variant="outline"
+
+      {/* Action Buttons */}
+      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+        <button
+          onClick={handleViewJob}
+          className="flex items-center space-x-2 text-blue-600 hover:text-blue-800 transition-colors"
         >
-          Details
-        </Button>
-        <Button className="bg-[#7209b7]">Save For Later</Button>
+          <Eye className="w-4 h-4" />
+          <span className="font-medium">View Details</span>
+        </button>
+        
+        <div className="flex items-center space-x-2">
+          <Button 
+            onClick={handleViewJob}
+            className="btn-primary"
+          >
+            Apply Now
+          </Button>
+        </div>
       </div>
     </div>
   );
 };
 
 export default Job1;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// import React from "react";
-// import { Button } from "../ui/button";
-// import { Bookmark, BookMarked } from "lucide-react";
-// import { Avatar, AvatarImage } from "../ui/avatar";
-// import { Badge } from "../ui/badge";
-// import { useNavigate } from "react-router-dom";
-
-// const Job1 = ({ job }) => {
-//   // Destructure properties from the job object.
-//   const {
-//     company,
-//     title,
-//     description,
-//     position,
-//     salary,
-//     location,
-//     jobType,
-//     _id,
-//   } = job;
-
-//   // For bookmarking feature
-//   const [isBookmarked, setIsBookmarked] = React.useState(false);
-
-//   // Navigation hook
-//   const navigate = useNavigate();
-//   const daysAgo = (mongodbTime) => {
-//     const createdAt = new Date(mongodbTime);
-//     const currentTime = new Date();
-//     const timeDiff = currentTime - createdAt;
-//     return Math.floor(timeDiff / (1000 * 24 * 60 * 60));
-//   };
-
-//   return (
-//     <div className="p-5 rounded-md shadow-xl bg-white border border-gray-200 cursor-pointer hover:shadow-2xl hover:shadow-blue-200 hover:p-3">
-//       {/* Job time and bookmark button */}
-//       <div className="flex items-center justify-between">
-//         <p className="text-sm text-gray-600">
-//           {daysAgo(job?.createdAt) === 0
-//             ? "Today"
-//             : `${daysAgo(job?.createdAt)} days ago`}
-//         </p>
-//         <Button
-//           variant="outline"
-//           className="rounded-full"
-//           size="icon"
-//           onClick={() => setIsBookmarked(!isBookmarked)}
-//         >
-//           {isBookmarked ? <BookMarked /> : <Bookmark />}
-//         </Button>
-//       </div>
-
-//       {/* Company info and avatar */}
-//       <div className="flex items-center gap-2 my-2">
-//         <Button className="p-6" variant="outline" size="icon">
-//           <Avatar>
-//             <AvatarImage
-//               src={job?.company?.logo}
-//             />
-//           </Avatar>
-//         </Button>
-//         <div>
-//           <h1 className="text-lg font-medium">{job?.company?.name}</h1>
-//           <p className="text-sm text-gray-600">India</p>
-//         </div>
-//       </div>
-
-//       {/* Job title, description, and job details */}
-//       <div>
-//         <h2 className="font-bold text-lg my-2">{title}</h2>
-//         <p className="text-sm text-gray-600">{description}</p>
-//         <div className="flex gap-2 items-center mt-4">
-//           <Badge className="text-blue-600 font-bold" variant="ghost">
-//             {position} Open Positions
-//           </Badge>
-//           <Badge className="text-[#FA4F09] font-bold" variant="ghost">
-//             {salary} LPA
-//           </Badge>
-//           <Badge className="text-[#6B3AC2] font-bold" variant="ghost">
-//             {location}
-//           </Badge>
-//           <Badge className="text-black font-bold" variant="ghost">
-//             {jobType}
-//           </Badge>
-//         </div>
-//       </div>
-
-//       {/* Actions: Details and Save for Later */}
-//       <div className="flex items-center gap-4 mt-4">
-//         <Button
-//           onClick={() => navigate(`/description/${_id}`)}
-//           variant="outline"
-//           className="font-bold rounded-sm"
-//         >
-//           Details
-//         </Button>
-//         <Button
-//           variant="outline"
-//           className="bg-[#6B3AC2] text-white font-bold rounded-sm"
-//         >
-//           Save For Later
-//         </Button>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Job1;
